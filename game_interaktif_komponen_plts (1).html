@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLTS Master — Game Interaktif Komponen Utama Sistem PLTS</title>
+  <!-- Tailwind CSS CDN untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Konfigurasi Tipografi & Tema Visual Blueprint Energi Surya */
+    :root {
+      --bg-dark: #0b1120;
+      --bg-panel: #111827;
+      --accent-solar: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+        linear-gradient(rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animasi Aliran Energi Listrik pada Diagram Blok */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -32;
+      }
+    }
+
+    .energy-flow-dc {
+      stroke-dasharray: 8 8;
+      animation: flowDash 0.9s linear infinite;
+    }
+
+    .energy-flow-ac {
+      stroke-dasharray: 10 6;
+      animation: flowDash 0.65s linear infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+
+    .selected-glow {
+      animation: pulseGlow 1.6s infinite;
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    /* Kartu 3D / Interaktif */
+    .tech-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tech-card:hover {
+      border-color: rgba(245, 158, 11, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Blueprint grid untuk kotak simbol diagram */
+    .blueprint-box {
+      background-color: #091326;
+      background-image: 
+        linear-gradient(rgba(14, 165, 233, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.14) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between">
+
+  <!-- =====================================================================
+       HEADER NAVIGASI & STATUS SKOR
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Identitas Aplikasi & Materi TPACK -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <!-- Ikon Matahari / Panel Surya -->
+          <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="12" cy="12" r="4" fill="currentColor"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">PLTS MASTER</h1>
+            <span class="hidden sm:inline-block text-[11px] font-mono-tech px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              EBT • PLTS Atap
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Komponen Utama: Nama, Bentuk Fisik & Simbol Blok</p>
+        </div>
+      </div>
+
+      <!-- Panel Skor, Streak, & Kontrol Audio -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 px-3 py-1.5 rounded-xl">
+          <span class="text-xs text-slate-400">Skor:</span>
+          <span id="hud-score" class="font-mono-tech font-bold text-amber-400 text-sm sm:text-base">0</span>
+        </div>
+
+        <div id="hud-streak-badge" class="hidden sm:flex items-center gap-1 bg-emerald-950/70 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
+          <span class="text-xs text-emerald-300 font-semibold">🔥 Kombo: <span id="hud-streak" class="font-mono-tech">0</span>x</span>
+        </div>
+
+        <!-- Tombol Menu Utama -->
+        <button onclick="switchScreen('home')" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Kembali ke Beranda">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span class="hidden md:inline">Beranda</span>
+        </button>
+
+        <!-- Tombol Suara -->
+        <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Suara Efek">
+          <svg id="icon-sound-on" class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       AREA NOTIFIKASI TOAST (PENGGANTI ALERT)
+       ===================================================================== -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- =====================================================================
+       KONTEN UTAMA APLIKASI (MULTI-SCREEN)
+       ===================================================================== -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 1. LAYAR BERANDA (HOME / LOBBY MISI) -->
+    <section id="screen-home" class="animate-pop space-y-8">
+      <!-- Hero Banner -->
+      <div class="tech-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-56 h-56 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">
+              <span>⚡ TPACK • Pengetahuan Faktual Hardware PLTS</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Kenali Bentuk Fisik & Simbol Diagram Blok <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">Sistem PLTS Atap</span>
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Kuasai 4 perangkat keras utama PLTS rumahan—<strong>Panel Surya, Solar Charge Controller (SCC), Baterai, dan Inverter</strong>—melalui kartu eksplorasi fakta dan 3 misi interaktif!
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="startFullCampaign()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition transform active:scale-95 flex items-center gap-2">
+                <span>🚀 Mulai Semua Misi</span>
+              </button>
+              <button onclick="switchScreen('study')" class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm sm:text-base border border-slate-600 transition transform active:scale-95 flex items-center gap-2">
+                <span>📘 Kartu Fakta Komponen</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mini Preview 4 Komponen -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3" id="home-preview-grid">
+            <!-- Diisi otomatis via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilihan 3 Misi Interaktif -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>🎯 Pilih Tantangan Misi</span>
+          </h3>
+          <span class="text-xs text-slate-400">Selesaikan semua misi untuk meraih sertifikat!</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Kartu Misi 1 -->
+          <div class="tech-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono-tech text-xs font-bold">MISI 01</span>
+                <span id="badge-m1" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+              </div>
+              <h4 class="text-lg font-bold text-white">Detektif Bentuk Fisik</h4>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Amati ilustrasi bentuk fisik perangkat keras dan ciri-ciri komponennya, lalu tentukan nama perangkat PLTS yang tepat.
+              </p>
+            </div>
+            <button onclick="startMission(1)" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold text-sm border border-amber-500/30 transition">
+              Mainkan Misi 1 →
+            </button>
+          </div>
+
+          <!-- Kartu Misi 2 -->
+          <div class="tech-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 font-mono-tech text-xs font-bold">MISI 02</span>
+                <span id="badge-m2" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+              </div>
+              <h4 class="text-lg font-bold text-white">Koneksi Simbol Diagram Blok</h4>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Hubungkan setiap bentuk fisik perangkat keras dengan simbol diagram blok skematik standarnya secara akurat.
+              </p>
+            </div>
+            <button onclick="startMission(2)" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 font-bold text-sm border border-cyan-500/30 transition">
+              Mainkan Misi 2 →
+            </button>
+          </div>
+
+          <!-- Kartu Misi 3 -->
+          <div class="tech-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono-tech text-xs font-bold">MISI 03</span>
+                <span id="badge-m3" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+              </div>
+              <h4 class="text-lg font-bold text-white">Rakit Diagram Blok PLTS Atap</h4>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Susun urutan blok perangkat dari panel surya di atap hingga beban rumah tangga AC dan nyalakan aliran energinya!
+              </p>
+            </div>
+            <button onclick="startMission(3)" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 font-bold text-sm border border-emerald-500/30 transition">
+              Mainkan Misi 3 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LAYAR KARTU FAKTA (MODE BELAJAR INTERAKTIF) -->
+    <section id="screen-study" class="hidden animate-pop space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono-tech text-cyan-400 uppercase tracking-wider">Ensiklopedia Fakta PLTS</span>
+          <h2 class="text-2xl font-extrabold text-white">Nama, Bentuk Fisik & Simbol Diagram Blok</h2>
+        </div>
+        <button onclick="startFullCampaign()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+          Siap Uji Pemahaman! →
+        </button>
+      </div>
+
+      <!-- Tab Pilihan 4 Komponen -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="study-tabs"></div>
+
+      <!-- Detail Komponen Terpilih -->
+      <div id="study-detail-card" class="tech-card rounded-3xl p-5 sm:p-8"></div>
+    </section>
+
+    <!-- 3. LAYAR MISI 1: DETEKTIF BENTUK FISIK -->
+    <section id="screen-m1" class="hidden animate-pop space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono-tech text-amber-400 font-bold">MISI 01 • IDENTIFIKASI BENTUK FISIK & NAMA</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Perangkat Keras Apakah Ini?</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3.5 py-2 rounded-xl">
+          <span class="text-xs text-slate-400">Soal:</span>
+          <span id="m1-progress" class="font-mono-tech font-bold text-white text-sm">1 / 6</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+        <div id="m1-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 16%"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Area Tampilan Visual Perangkat -->
+        <div class="lg:col-span-5 tech-card rounded-3xl p-6 flex flex-col items-center justify-center text-center space-y-4">
+          <span id="m1-visual-badge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-mono-tech text-cyan-300">
+            INSPEKSI FISIK PERANGKAT
+          </span>
+          <div id="m1-svg-stage" class="w-full max-w-[260px] h-52 flex items-center justify-center p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <!-- SVG dirender di sini -->
+          </div>
+          <p id="m1-clue" class="text-xs sm:text-sm text-slate-300 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 leading-relaxed">
+            Petunjuk ciri fisik muncul di sini...
+          </p>
+        </div>
+
+        <!-- Area Pilihan Jawaban -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+          <div class="tech-card rounded-3xl p-6 space-y-4 flex-grow">
+            <h3 id="m1-question-text" class="text-base sm:text-lg font-bold text-white">
+              Pilih nama dan karakteristik perangkat yang sesuai dengan gambar di samping:
+            </h3>
+            <div id="m1-options" class="grid grid-cols-1 gap-3">
+              <!-- Opsi tombol jawaban -->
+            </div>
+          </div>
+
+          <!-- Kotak Umpan Balik Edukatif -->
+          <div id="m1-feedback" class="hidden rounded-2xl p-4 border text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div id="m1-feedback-text" class="leading-relaxed"></div>
+            <button id="m1-next-btn" onclick="nextM1Question()" class="px-5 py-2.5 rounded-xl bg-white text-slate-950 font-bold text-xs sm:text-sm shrink-0 hover:bg-slate-200 transition">
+              Lanjut →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LAYAR MISI 2: KONEKSI SIMBOL DIAGRAM BLOK -->
+    <section id="screen-m2" class="hidden animate-pop space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono-tech text-cyan-400 font-bold">MISI 02 • PENCOCOKAN BENTUK FISIK & SIMBOL BLOK</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Pasangkan Perangkat dengan Simbol Diagramnya</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3.5 py-2 rounded-xl">
+          <span class="text-xs text-slate-400">Terhubung:</span>
+          <span id="m2-matched-count" class="font-mono-tech font-bold text-cyan-400 text-sm">0 / 4</span>
+        </div>
+      </div>
+
+      <div class="bg-cyan-950/30 border border-cyan-500/25 rounded-2xl p-3.5 text-xs sm:text-sm text-cyan-200 flex items-center gap-2.5">
+        <span class="text-lg">💡</span>
+        <span><strong>Cara Bermain:</strong> Ketuk/klik salah satu kartu <strong>Bentuk Fisik</strong> di kolom kiri (atau atas), lalu ketuk/klik <strong>Simbol Diagram Blok</strong> pasangannya di kolom kanan (atau bawah).</span>
+      </div>
+
+      <!-- Arena Pencocokan 2 Kolom -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Kolom Kiri: Bentuk Fisik + Nama -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-mono-tech uppercase tracking-wider text-amber-400 font-bold px-1">
+            1. Bentuk Fisik Perangkat Keras
+          </h3>
+          <div id="m2-left-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Kolom Kanan: Simbol Diagram Blok -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-mono-tech uppercase tracking-wider text-cyan-400 font-bold px-1">
+            2. Simbol Diagram Blok Standar
+          </h3>
+          <div id="m2-right-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Tombol Lanjut Misi 3 setelah selesai -->
+      <div id="m2-complete-bar" class="hidden tech-card rounded-2xl p-5 border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎉</span>
+          <div>
+            <h4 class="font-bold text-emerald-400">Semua Simbol Diagram Blok Berhasil Dipasangkan!</h4>
+            <p class="text-xs text-slate-300">Kamu berhasil membedakan simbol PV, SCC, Baterai, dan Inverter.</p>
+          </div>
+        </div>
+        <button onclick="startMission(3)" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shrink-0 transition">
+          Lanjut ke Misi 3 →
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. LAYAR MISI 3: RAKIT DIAGRAM BLOK SISTEM PLTS ATAP -->
+    <section id="screen-m3" class="hidden animate-pop space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono-tech text-emerald-400 font-bold">MISI 03 • SIMULASI DIAGRAM BLOK PLTS DOMESTIK</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Rakit Urutan Blok Sistem PLTS Atap</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetM3Board()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700">
+            ↺ Reset Blok
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-300 flex items-center gap-2.5">
+        <span class="text-lg">🛠️</span>
+        <span><strong>Instruksi:</strong> Seret (<em>drag</em>) atau <strong>ketuk kartu komponen</strong> di bawah, lalu letakkan ke slot diagram blok bernomor <strong>[1] sampai [4]</strong> sesuai alur konversi energi dari Matahari hingga Beban Rumah AC.</span>
+      </div>
+
+      <!-- Kanvas Diagram Blok Interaktif (Blueprint) -->
+      <div class="blueprint-box rounded-3xl p-4 sm:p-6 border border-cyan-500/30 shadow-inner overflow-hidden">
+        <!-- Indikator Sumber & Beban Tetap + 4 Slot Rakit -->
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-2">
+          
+          <!-- Sumber: Matahari -->
+          <div class="flex flex-col items-center text-center p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 w-full lg:w-28 shrink-0">
+            <span class="text-2xl sm:text-3xl">☀️</span>
+            <span class="text-xs font-bold text-amber-300 mt-1">Radiasi Surya</span>
+            <span class="text-[10px] font-mono-tech text-amber-200/70">Foton Cahaya</span>
+          </div>
+
+          <!-- Panah Aliran -->
+          <div class="text-amber-400 font-mono-tech font-bold text-lg rotate-90 lg:rotate-0">➔</div>
+
+          <!-- SLOT 1 -->
+          <div id="slot-0" data-slot="0" onclick="handleSlotClick(0)" ondragover="allowDrop(event)" ondrop="handleDrop(event, 0)"
+               class="slot-target w-full lg:flex-1 min-h-[138px] rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/75 hover:border-amber-400/70 p-3 flex flex-col items-center justify-center text-center cursor-pointer transition">
+            <span class="text-[11px] font-mono-tech text-slate-400 mb-1">BLOK 1 • KONVERSI CAHAYA</span>
+            <span class="text-xs text-slate-500">Ketuk / Letakkan Komponen</span>
+          </div>
+
+          <div class="text-amber-400 font-mono-tech font-bold text-xs flex flex-col items-center">
+            <span class="hidden lg:inline text-[10px] text-amber-300">DC</span>
+            <span class="text-lg rotate-90 lg:rotate-0">➔</span>
+          </div>
+
+          <!-- SLOT 2 -->
+          <div id="slot-1" data-slot="1" onclick="handleSlotClick(1)" ondragover="allowDrop(event)" ondrop="handleDrop(event, 1)"
+               class="slot-target w-full lg:flex-1 min-h-[138px] rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/75 hover:border-amber-400/70 p-3 flex flex-col items-center justify-center text-center cursor-pointer transition">
+            <span class="text-[11px] font-mono-tech text-slate-400 mb-1">BLOK 2 • REGULATOR DC</span>
+            <span class="text-xs text-slate-500">Ketuk / Letakkan Komponen</span>
+          </div>
+
+          <div class="text-amber-400 font-mono-tech font-bold text-xs flex flex-col items-center">
+            <span class="hidden lg:inline text-[10px] text-amber-300">DC</span>
+            <span class="text-lg rotate-90 lg:rotate-0">➔</span>
+          </div>
+
+          <!-- SLOT 3 -->
+          <div id="slot-2" data-slot="2" onclick="handleSlotClick(2)" ondragover="allowDrop(event)" ondrop="handleDrop(event, 2)"
+               class="slot-target w-full lg:flex-1 min-h-[138px] rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/75 hover:border-amber-400/70 p-3 flex flex-col items-center justify-center text-center cursor-pointer transition">
+            <span class="text-[11px] font-mono-tech text-slate-400 mb-1">BLOK 3 • PENYIMPAN DAYA</span>
+            <span class="text-xs text-slate-500">Ketuk / Letakkan Komponen</span>
+          </div>
+
+          <div class="text-cyan-400 font-mono-tech font-bold text-xs flex flex-col items-center">
+            <span class="hidden lg:inline text-[10px] text-amber-300">DC</span>
+            <span class="text-lg rotate-90 lg:rotate-0">➔</span>
+          </div>
+
+          <!-- SLOT 4 -->
+          <div id="slot-3" data-slot="3" onclick="handleSlotClick(3)" ondragover="allowDrop(event)" ondrop="handleDrop(event, 3)"
+               class="slot-target w-full lg:flex-1 min-h-[138px] rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/75 hover:border-amber-400/70 p-3 flex flex-col items-center justify-center text-center cursor-pointer transition">
+            <span class="text-[11px] font-mono-tech text-slate-400 mb-1">BLOK 4 • PENGUBAH DC-AC</span>
+            <span class="text-xs text-slate-500">Ketuk / Letakkan Komponen</span>
+          </div>
+
+          <div class="text-cyan-400 font-mono-tech font-bold text-xs flex flex-col items-center">
+            <span class="hidden lg:inline text-[10px] text-cyan-300">AC 220V</span>
+            <span class="text-lg rotate-90 lg:rotate-0">➔</span>
+          </div>
+
+          <!-- Beban Akhir: Rumah Tangga AC -->
+          <div id="m3-house-box" class="flex flex-col items-center text-center p-3 rounded-2xl bg-slate-800/80 border border-slate-700 w-full lg:w-28 shrink-0 transition-all duration-500">
+            <span id="m3-house-icon" class="text-2xl sm:text-3xl">🏠</span>
+            <span class="text-xs font-bold text-slate-200 mt-1">Beban Rumah</span>
+            <span id="m3-house-status" class="text-[10px] font-mono-tech text-slate-400">Listrik AC 220V</span>
+          </div>
+
+        </div>
+
+        <!-- Bar Simulasi Energi Hidup (Muncul saat perakitan benar) -->
+        <div id="m3-simulation-banner" class="hidden mt-5 pt-4 border-t border-cyan-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-300 text-xl animate-bounce">
+              ⚡
+            </div>
+            <div>
+              <h4 class="font-bold text-emerald-300 text-sm sm:text-base">Sistem PLTS Atap Aktif & Menyala Sempurna!</h4>
+              <p class="text-xs text-slate-300">Alur energi: Panel Surya (DC) ➔ SCC ➔ Baterai ➔ Inverter (DC ke AC) ➔ Beban Rumah Tangga.</p>
+            </div>
+          </div>
+          <button onclick="finishCampaign()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shrink-0 shadow-lg transition">
+            Lihat Hasil & Sertifikat 🏆
+          </button>
+        </div>
+      </div>
+
+      <!-- Rak Komponen Tersedia (Dock) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-mono-tech uppercase tracking-wider text-slate-400 font-bold">
+            Rak Perangkat Keras (Pilih / Seret ke Diagram Blok di Atas)
+          </h3>
+          <button onclick="verifyM3Assembly()" id="btn-verify-m3" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-md">
+            ⚡ Uji & Nyalakan Sistem
+          </button>
+        </div>
+        <div id="m3-dock" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Kartu komponen tersedia dirender di sini -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LAYAR AKHIR / SERTIFIKAT PENCAPAIAN -->
+    <section id="screen-result" class="hidden animate-pop max-w-2xl mx-auto">
+      <div class="tech-card rounded-3xl p-6 sm:p-10 text-center space-y-6 border-amber-500/40 relative overflow-hidden">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-4xl shadow-xl shadow-amber-500/25">
+          🏆
+        </div>
+
+        <div class="space-y-2">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono-tech font-bold">
+            EVALUASI FAKTA KOMPONEN PLTS SELESAI
+          </span>
+          <h2 id="result-rank" class="text-2xl sm:text-3xl font-extrabold text-white">Insinyur Muda PLTS Atap</h2>
+          <p class="text-sm text-slate-300">
+            Kamu telah menguasai identifikasi <strong>Nama, Bentuk Fisik, dan Simbol Diagram Blok</strong> dari Panel Surya, SCC, Baterai, dan Inverter.
+          </p>
+        </div>
+
+        <!-- Ringkasan Statistik -->
+        <div class="grid grid-cols-3 gap-3 bg-slate-950/70 p-4 rounded-2xl border border-slate-800">
+          <div>
+            <div class="text-xs text-slate-400">Total Skor</div>
+            <div id="result-score" class="text-xl sm:text-2xl font-mono-tech font-extrabold text-amber-400">0</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Misi Tuntas</div>
+            <div id="result-missions" class="text-xl sm:text-2xl font-mono-tech font-extrabold text-emerald-400">3 / 3</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Kombo Tertinggi</div>
+            <div id="result-max-streak" class="text-xl sm:text-2xl font-mono-tech font-extrabold text-cyan-400">0x</div>
+          </div>
+        </div>
+
+        <!-- Rangkuman Fakta 4 Komponen -->
+        <div class="text-left bg-slate-900/90 rounded-2xl p-4 border border-slate-800 space-y-2.5 text-xs sm:text-sm">
+          <div class="font-bold text-amber-300">📌 Ringkasan Fakta Perangkat Keras PLTS:</div>
+          <ul class="space-y-1.5 text-slate-300">
+            <li>• <strong>Panel Surya (PV):</strong> Bingkai aluminium & sel silikon biru gelap; simbol kotak sel dengan panah cahaya matahari (menghasilkan listrik <strong>DC</strong>).</li>
+            <li>• <strong>Solar Charge Controller (SCC):</strong> Kotak regulator ber-heatsink & terminal PV/Baterai; simbol blok pengatur arus <strong>DC-ke-DC</strong>.</li>
+            <li>• <strong>Baterai:</strong> Kotak penyimpanan dengan kutub merah (+) dan hitam (-); simbol garis sel panjang-pendek <strong>+|−</strong>.</li>
+            <li>• <strong>Inverter:</strong> Kotak pengubah daya dengan kipas & stopkontak AC; simbol blok diagonal <strong>DC (=) ke AC (~)</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="copyScoreSummary()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-600 transition">
+            📋 Salin Laporan Skor
+          </button>
+          <button onclick="restartAll()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm transition">
+            🔄 Main Ulang dari Awal
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       FOOTER KREDIT MATERI TPACK
+       ===================================================================== -->
+  <footer class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
+    Media Pembelajaran Interaktif • Energi Baru Terbarukan: PLTS Atap Skala Domestik (Fakta Perangkat Keras)
+  </footer>
+
+  <!-- =====================================================================
+       LOGIKA JAVASCRIPT, BASIS DATA KOMPONEN, SVG GENERATOR & ENGINE GAME
+       ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. BASIS DATA PENGETAHUAN FAKTUAL KOMPONEN UTAMA PLTS
+       ===================================================================== */
+    const PLTS_COMPONENTS = [
+      {
+        id: 'pv',
+        name: 'Panel Surya (Modul PV)',
+        shortName: 'Panel Surya',
+        code: 'PV MODULE',
+        electricalType: 'Output: Listrik DC',
+        physicalFeatures: 'Lembaran datar berbingkai aluminium kokoh, dilapisi kaca tempered dengan susunan sel silikon biru tua/hitam (monocrystalline) serta konektor MC4 di belakang.',
+        symbolFeatures: 'Kotak persegi dengan kisi sel fotovoltaik dan dua panah radiasi matahari mengarah masuk ke permukaan modul.',
+        functionSummary: 'Menangkap radiasi foton cahaya matahari dan mengubahnya langsung menjadi energi listrik arus searah (DC).'
+      },
+      {
+        id: 'scc',
+        name: 'Solar Charge Controller (SCC)',
+        shortName: 'SCC (Regulator)',
+        code: 'SCC • DC/DC',
+        electricalType: 'Regulasi: DC ke DC',
+        physicalFeatures: 'Kotak elektronik ringkas dilengkapi sirip pendingin logam (heatsink), layar LCD monitor tegangan/arus, dan 6 terminal sekrup berlabel PV, Baterai, dan Beban DC.',
+        symbolFeatures: 'Blok kotak pengatur daya DC-ke-DC dengan panah aliran dari modul PV menuju Baterai.',
+        functionSummary: 'Mengatur tegangan dan arus pengisian dari panel surya ke baterai agar tidak overcharge dan mencegah arus balik di malam hari.'
+      },
+      {
+        id: 'battery',
+        name: 'Baterai (Penyimpan Energi)',
+        shortName: 'Baterai',
+        code: 'BATTERY BANK',
+        electricalType: 'Simpan: Listrik DC',
+        physicalFeatures: 'Balok kotak tertutup rapat (VRLA / LiFePO4) berbobot berat dengan dua terminal kutub utama di bagian atas: Positif merah (+) dan Negatif hitam (-).',
+        symbolFeatures: 'Susunan garis sejajar panjang (kutub +) dan pendek tebal (kutub -) yang merepresentasikan sel elektrokimia.',
+        functionSummary: 'Menyimpan energi listrik DC yang dihasilkan pada siang hari untuk memasok listrik saat malam hari atau cuaca mendung.'
+      },
+      {
+        id: 'inverter',
+        name: 'Inverter (DC ke AC)',
+        shortName: 'Inverter',
+        code: 'INVERTER =/~',
+        electricalType: 'Konversi: DC ke AC',
+        physicalFeatures: 'Kotak metalik dengan kisi ventilasi kipas pendingin, terminal kabel DC tebal (+/-) di satu sisi, serta stopkontak listrik rumah tangga AC 220V dan sakelar daya.',
+        symbolFeatures: 'Kotak terbagi garis diagonal dengan simbol arus searah (=) di sisi masuk dan gelombang sinusoidal arus bolak-balik (~) di sisi keluar.',
+        functionSummary: 'Mengubah listrik arus searah (DC) dari baterai/SCC menjadi listrik arus bolak-balik (AC 220V) untuk peralatan elektronik rumah tangga.'
+      }
+    ];
+
+    /* =====================================================================
+       2. GENERATOR ILUSTRASI SVG (BENTUK FISIK & SIMBOL DIAGRAM BLOK)
+       ===================================================================== */
+    function getPhysicalSVG(id) {
+      switch (id) {
+        case 'pv':
+          return `
+            <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-md">
+              <!-- Sinar Matahari -->
+              <g stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round">
+                <line x1="25" y1="18" x2="48" y2="36"/>
+                <polygon points="51,38 43,37 48,31" fill="#fbbf24"/>
+                <line x1="55" y1="12" x2="78" y2="30"/>
+                <polygon points="81,32 73,31 78,25" fill="#fbbf24"/>
+              </g>
+              <!-- Bingkai Aluminium Panel -->
+              <rect x="42" y="34" width="136" height="106" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
+              <!-- Permukaan Sel Silikon Biru Gelap -->
+              <rect x="49" y="41" width="122" height="92" rx="3" fill="#0f294a"/>
+              <!-- Grid Sel Surya Monocrystalline -->
+              <g stroke="#38bdf8" stroke-width="1" opacity="0.65">
+                <line x1="79.5" y1="41" x2="79.5" y2="133"/>
+                <line x1="110" y1="41" x2="110" y2="133"/>
+                <line x1="140.5" y1="41" x2="140.5" y2="133"/>
+                <line x1="49" y1="64" x2="171" y2="64"/>
+                <line x1="49" y1="87" x2="171" y2="87"/>
+                <line x1="49" y1="110" x2="171" y2="110"/>
+              </g>
+              <!-- Kilau Kaca Tempered -->
+              <polygon points="52,44 95,44 65,130 52,130" fill="#ffffff" opacity="0.08"/>
+              <!-- Kabel Konektor MC4 di Bawah -->
+              <path d="M95 140 v14 h-12" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+              <path d="M125 140 v14 h12" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+              <rect x="74" y="150" width="12" height="7" rx="2" fill="#ef4444"/>
+              <rect x="134" y="150" width="12" height="7" rx="2" fill="#1e293b"/>
+            </svg>`;
+
+        case 'scc':
+          return `
+            <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-md">
+              <!-- Bodi Utama Solar Charge Controller -->
+              <rect x="52" y="20" width="116" height="126" rx="10" fill="#1e293b" stroke="#0ea5e9" stroke-width="2.5"/>
+              <!-- Sirip Pendingin Atas -->
+              <rect x="62" y="25" width="96" height="10" rx="2" fill="#0f172a"/>
+              <g stroke="#475569" stroke-width="2">
+                <line x1="72" y1="25" x2="72" y2="35"/><line x1="84" y1="25" x2="84" y2="35"/>
+                <line x1="96" y1="25" x2="96" y2="35"/><line x1="108" y1="25" x2="108" y2="35"/>
+                <line x1="120" y1="25" x2="120" y2="35"/><line x1="132" y1="25" x2="132" y2="35"/>
+                <line x1="144" y1="25" x2="144" y2="35"/>
+              </g>
+              <!-- Layar LCD Monitor -->
+              <rect x="68" y="42" width="84" height="40" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+              <text x="110" y="60" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">14.4V MPPT</text>
+              <text x="110" y="74" text-anchor="middle" fill="#a7f3d0" font-family="monospace" font-size="9">PV ➔ BAT OK</text>
+              <!-- Tombol Navigasi -->
+              <circle cx="84" cy="94" r="5" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="110" cy="94" r="5" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="136" cy="94" r="5" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+              <!-- 6 Terminal Sekrup Bawah (PV, BAT, LOAD) -->
+              <rect x="62" y="108" width="96" height="28" rx="4" fill="#0f172a"/>
+              <g fill="#fbbf24" font-family="sans-serif" font-size="7" font-weight="bold" text-anchor="middle">
+                <text x="78" y="117">PV</text>
+                <text x="110" y="117">BAT</text>
+                <text x="142" y="117">DC</text>
+              </g>
+              <g fill="#94a3b8">
+                <circle cx="72" cy="127" r="4"/><circle cx="84" cy="127" r="4"/>
+                <circle cx="104" cy="127" r="4"/><circle cx="116" cy="127" r="4"/>
+                <circle cx="136" cy="127" r="4"/><circle cx="148" cy="127" r="4"/>
+              </g>
+            </svg>`;
+
+        case 'battery':
+          return `
+            <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-md">
+              <!-- Kutub Terminal Positif (+) & Negatif (-) -->
+              <rect x="66" y="24" width="22" height="14" rx="3" fill="#ef4444"/>
+              <text x="77" y="20" text-anchor="middle" fill="#ef4444" font-family="sans-serif" font-size="14" font-weight="bold">+</text>
+              <rect x="132" y="24" width="22" height="14" rx="3" fill="#64748b"/>
+              <text x="143" y="20" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="14" font-weight="bold">−</text>
+              <!-- Tutup Atas Baterai -->
+              <rect x="44" y="36" width="132" height="18" rx="4" fill="#334155"/>
+              <!-- Bodi Utama Baterai Deep Cycle -->
+              <rect x="46" y="52" width="128" height="94" rx="7" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
+              <!-- Label Teknis Baterai -->
+              <rect x="60" y="68" width="100" height="58" rx="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="110" y="88" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="11" font-weight="bold">DEEP CYCLE</text>
+              <text x="110" y="104" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">12V / 100Ah</text>
+              <!-- Indikator Bar Kapasitas -->
+              <rect x="74" y="112" width="72" height="7" rx="2" fill="#1e293b"/>
+              <rect x="75" y="113" width="56" height="5" rx="1.5" fill="#10b981"/>
+            </svg>`;
+
+        case 'inverter':
+          return `
+            <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-md">
+              <!-- Casing Metalik Inverter -->
+              <rect x="34" y="34" width="152" height="102" rx="9" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+              <!-- Kisi Kipas Pendingin (Kiri) -->
+              <circle cx="76" cy="85" r="28" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+              <circle cx="76" cy="85" r="18" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <circle cx="76" cy="85" r="7" fill="#334155"/>
+              <!-- Panel Depan: Stopkontak AC 220V & Sakelar (Kanan) -->
+              <rect x="118" y="48" width="54" height="74" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+              <!-- Stopkontak AC -->
+              <circle cx="145" cy="74" r="14" fill="#e2e8f0"/>
+              <circle cx="139" cy="74" r="2.5" fill="#0f172a"/>
+              <circle cx="151" cy="74" r="2.5" fill="#0f172a"/>
+              <!-- Label AC 220V & LED -->
+              <text x="145" y="102" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="9" font-weight="bold">AC 220V~</text>
+              <circle cx="132" cy="113" r="3" fill="#10b981"/>
+              <rect x="142" y="110" width="16" height="6" rx="2" fill="#ef4444"/>
+              <!-- Terminal Input DC di Samping Kiri -->
+              <rect x="22" y="64" width="12" height="12" rx="2" fill="#ef4444"/>
+              <rect x="22" y="94" width="12" height="12" rx="2" fill="#334155"/>
+            </svg>`;
+      }
+    }
+
+    function getSymbolSVG(id) {
+      switch (id) {
+        case 'pv':
+          return `
+            <svg viewBox="0 0 220 140" class="w-full h-full">
+              <!-- Garis Koneksi Output -->
+              <line x1="150" y1="55" x2="195" y2="55" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="150" y1="95" x2="195" y2="95" stroke="#fbbf24" stroke-width="2.5"/>
+              <text x="184" y="48" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">+</text>
+              <text x="184" y="110" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">−</text>
+              <!-- Kotak Simbol Modul PV -->
+              <rect x="70" y="32" width="80" height="86" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+              <line x1="70" y1="118" x2="150" y2="32" stroke="#38bdf8" stroke-width="2"/>
+              <line x1="110" y1="32" x2="110" y2="118" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="70" y1="75" x2="150" y2="75" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <!-- Panah Radiasi Matahari Masuk -->
+              <g stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round">
+                <line x1="24" y1="34" x2="58" y2="56"/>
+                <polygon points="61,58 51,57 56,50" fill="#fbbf24"/>
+                <line x1="24" y1="64" x2="58" y2="86"/>
+                <polygon points="61,88 51,87 56,80" fill="#fbbf24"/>
+              </g>
+              <text x="110" y="133" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">SIMBOL PV</text>
+            </svg>`;
+
+        case 'scc':
+          return `
+            <svg viewBox="0 0 220 140" class="w-full h-full">
+              <!-- Garis Input Kiri & Output Kanan -->
+              <line x1="20" y1="70" x2="60" y2="70" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="160" y1="70" x2="200" y2="70" stroke="#10b981" stroke-width="2.5"/>
+              <polygon points="60,70 52,65 52,75" fill="#fbbf24"/>
+              <polygon points="200,70 192,65 192,75" fill="#10b981"/>
+              <!-- Blok Regulator SCC -->
+              <rect x="60" y="32" width="100" height="76" rx="6" fill="#0f172a" stroke="#06b6d4" stroke-width="2.5"/>
+              <text x="110" y="62" text-anchor="middle" fill="#22d3ee" font-family="monospace" font-size="15" font-weight="bold">SCC</text>
+              <line x1="76" y1="73" x2="144" y2="73" stroke="#38bdf8" stroke-width="2"/>
+              <line x1="76" y1="81" x2="144" y2="81" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="110" y="99" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">DC / DC REG</text>
+            </svg>`;
+
+        case 'battery':
+          return `
+            <svg viewBox="0 0 220 140" class="w-full h-full">
+              <!-- Kabel Kiri & Kanan -->
+              <line x1="25" y1="70" x2="86" y2="70" stroke="#ef4444" stroke-width="2.5"/>
+              <line x1="134" y1="70" x2="195" y2="70" stroke="#94a3b8" stroke-width="2.5"/>
+              <!-- Pelat Sel Baterai Standar (+ panjang tipis, - pendek tebal) -->
+              <line x1="86" y1="36" x2="86" y2="104" stroke="#ef4444" stroke-width="3"/>
+              <line x1="102" y1="52" x2="102" y2="88" stroke="#e2e8f0" stroke-width="5"/>
+              <line x1="118" y1="36" x2="118" y2="104" stroke="#ef4444" stroke-width="3"/>
+              <line x1="134" y1="52" x2="134" y2="88" stroke="#e2e8f0" stroke-width="5"/>
+              <!-- Tanda Polaritas -->
+              <text x="72" y="45" fill="#ef4444" font-family="monospace" font-size="15" font-weight="bold">+</text>
+              <text x="144" y="45" fill="#cbd5e1" font-family="monospace" font-size="15" font-weight="bold">−</text>
+              <text x="110" y="126" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">SIMBOL SEL BATERAI</text>
+            </svg>`;
+
+        case 'inverter':
+          return `
+            <svg viewBox="0 0 220 140" class="w-full h-full">
+              <!-- Garis Input DC & Output AC -->
+              <line x1="20" y1="70" x2="62" y2="70" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="158" y1="70" x2="200" y2="70" stroke="#38bdf8" stroke-width="2.5"/>
+              <!-- Kotak Simbol Inverter dengan Garis Diagonal -->
+              <rect x="62" y="30" width="96" height="80" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+              <line x1="62" y1="110" x2="158" y2="30" stroke="#f59e0b" stroke-width="2"/>
+              <!-- Simbol DC (=) di Kiri Atas -->
+              <line x1="74" y1="50" x2="98" y2="50" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="74" y1="57" x2="98" y2="57" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <!-- Simbol AC (~) di Kanan Bawah -->
+              <path d="M118 86 Q126 74 134 86 T150 86" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
+              <text x="110" y="128" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">SIMBOL DC (=) / AC (~)</text>
+            </svg>`;
+      }
+    }
+
+    /* =====================================================================
+       3. STATE PERMAINAN & EFEK AUDIO (WEB AUDIO API TANPA URL EKSTERNAL)
+       ===================================================================== */
+    const state = {
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      soundEnabled: true,
+      campaignMode: false,
+      completedMissions: { 1: false, 2: false, 3: false },
+      studySelectedId: 'pv',
+      // State Misi 1
+      m1Questions: [],
+      m1Index: 0,
+      m1Answered: false,
+      // State Misi 2
+      m2SelectedLeft: null,
+      m2SelectedRight: null,
+      m2MatchedIds: [],
+      // State Misi 3
+      m3Slots: [null, null, null, null],
+      m3SelectedDockId: null,
+      m3Solved: false
+    };
+
+    // Audio Synthesizer sederhana berbasis Web Audio API
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'victory') {
+          osc.type = 'triangle';
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          });
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio sebelum interaksi
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+      if (state.soundEnabled) playTone('click');
+    }
+
+    /* =====================================================================
+       4. UTILITAS UI, NOTIFIKASI TOAST & NAVIGASI LAYAR
+       ===================================================================== */
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 border-cyan-500/50 text-cyan-200',
+        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-400 text-rose-200',
+        warn: 'bg-amber-950/95 border-amber-400 text-amber-200'
+      };
+      const el = document.createElement('div');
+      el.className = `animate-pop px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold text-center backdrop-blur-md ${colors[variant] || colors.info}`;
+      el.textContent = message;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        if (container.contains(el)) el.remove();
+      }, 2800);
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-streak').textContent = state.streak;
+      const streakBadge = document.getElementById('hud-streak-badge');
+      if (state.streak >= 2) {
+        streakBadge.classList.remove('hidden');
+        streakBadge.classList.add('flex');
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      // Perbarui status lencana misi di beranda
+      [1, 2, 3].forEach(num => {
+        const badge = document.getElementById(`badge-m${num}`);
+        if (badge) {
+          if (state.completedMissions[num]) {
+            badge.textContent = '✅ Tuntas';
+            badge.className = 'text-xs font-bold text-emerald-400';
+          } else {
+            badge.textContent = 'Belum Selesai';
+            badge.className = 'text-xs font-semibold text-slate-400';
+          }
+        }
+      });
+    }
+
+    function addScore(basePoints) {
+      state.streak += 1;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      const bonus = state.streak >= 2 ? (state.streak - 1) * 15 : 0;
+      const earned = basePoints + bonus;
+      state.score += earned;
+      updateHUD();
+      return earned;
+    }
+
+    function resetStreak() {
+      state.streak = 0;
+      updateHUD();
+    }
+
+    function switchScreen(screenName) {
+      playTone('click');
+      const screens = ['home', 'study', 'm1', 'm2', 'm3', 'result'];
+      screens.forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add('hidden');
+      });
+      document.getElementById(`screen-${screenName}`).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (screenName === 'study') renderStudyScreen();
+      if (screenName === 'home') updateHUD();
+    }
+
+    function startFullCampaign() {
+      state.campaignMode = true;
+      startMission(1);
+    }
+
+    function startMission(num) {
+      if (num === 1) {
+        initMission1();
+        switchScreen('m1');
+      } else if (num === 2) {
+        initMission2();
+        switchScreen('m2');
+      } else if (num === 3) {
+        initMission3();
+        switchScreen('m3');
+      }
+    }
+
+    /* =====================================================================
+       5. INISIALISASI BERANDA & MODE BELAJAR (KARTU FAKTA)
+       ===================================================================== */
+    function renderHomePreview() {
+      const grid = document.getElementById('home-preview-grid');
+      grid.innerHTML = PLTS_COMPONENTS.map(comp => `
+        <div onclick="selectStudyComponent('${comp.id}'); switchScreen('study');" 
+             class="cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-amber-400/50 p-3 flex flex-col items-center text-center transition">
+          <div class="w-16 h-14 mb-1.5">${getPhysicalSVG(comp.id)}</div>
+          <span class="text-xs font-bold text-white">${comp.shortName}</span>
+          <span class="text-[10px] font-mono-tech text-cyan-400">${comp.code}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectStudyComponent(id) {
+      state.studySelectedId = id;
+      playTone('click');
+      renderStudyScreen();
+    }
+
+    function renderStudyScreen() {
+      const tabsEl = document.getElementById('study-tabs');
+      tabsEl.innerHTML = PLTS_COMPONENTS.map(c => {
+        const active = c.id === state.studySelectedId;
+        return `
+          <button onclick="selectStudyComponent('${c.id}')"
+                  class="p-3 rounded-2xl border text-left transition ${active 
+                    ? 'bg-amber-500/15 border-amber-400 text-white shadow-lg shadow-amber-500/10' 
+                    : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'}">
+            <div class="text-[10px] font-mono-tech ${active ? 'text-amber-300' : 'text-slate-500'}">${c.code}</div>
+            <div class="font-bold text-xs sm:text-sm truncate">${c.shortName}</div>
+          </button>
+        `;
+      }).join('');
+
+      const comp = PLTS_COMPONENTS.find(c => c.id === state.studySelectedId);
+      const detailEl = document.getElementById('study-detail-card');
+      detailEl.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Kolom Visual Ganda: Bentuk Fisik vs Simbol Diagram Blok -->
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col items-center text-center">
+              <span class="text-[11px] font-mono-tech text-amber-400 font-bold mb-2">BENTUK FISIK PERANGKAT</span>
+              <div class="w-40 h-36 flex items-center justify-center">${getPhysicalSVG(comp.id)}</div>
+            </div>
+            <div class="blueprint-box rounded-2xl border border-cyan-500/30 p-4 flex flex-col items-center text-center">
+              <span class="text-[11px] font-mono-tech text-cyan-400 font-bold mb-2">SIMBOL DIAGRAM BLOK</span>
+              <div class="w-40 h-36 flex items-center justify-center">${getSymbolSVG(comp.id)}</div>
+            </div>
+          </div>
+
+          <!-- Kolom Deskripsi Fakta -->
+          <div class="lg:col-span-6 space-y-4">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono-tech text-xs font-bold mb-2">
+                ${comp.electricalType}
+              </span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white">${comp.name}</h3>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="font-bold text-amber-400 mb-1">🔍 Ciri Bentuk Fisik:</div>
+                <p class="text-slate-300 leading-relaxed">${comp.physicalFeatures}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="font-bold text-cyan-400 mb-1">📐 Ciri Simbol Diagram Blok:</div>
+                <p class="text-slate-300 leading-relaxed">${comp.symbolFeatures}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25">
+                <div class="font-bold text-emerald-400 mb-1">⚡ Fungsi Utama dalam Sistem:</div>
+                <p class="text-slate-200 leading-relaxed">${comp.functionSummary}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       6. LOGIKA MISI 1: DETEKTIF BENTUK FISIK & SIMBOL (6 SOAL INTERAKTIF)
+       ===================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initMission1() {
+      // Buat 6 pertanyaan bervariasi (4 identifikasi bentuk fisik + 2 identifikasi simbol diagram)
+      const qPhysical = PLTS_COMPONENTS.map(comp => ({
+        mode: 'physical',
+        compId: comp.id,
+        badge: 'INSPEKSI BENTUK FISIK',
+        prompt: 'Perhatikan bentuk fisik perangkat keras di samping. Apa nama komponen PLTS ini?',
+        clue: comp.physicalFeatures,
+        correctId: comp.id
+      }));
+
+      const randomTwoSymbols = shuffleArray(PLTS_COMPONENTS).slice(0, 2).map(comp => ({
+        mode: 'symbol',
+        compId: comp.id,
+        badge: 'INSPEKSI SIMBOL DIAGRAM BLOK',
+        prompt: 'Perhatikan simbol diagram blok skematik di samping. Perangkat keras manakah yang diwakilinya?',
+        clue: comp.symbolFeatures,
+        correctId: comp.id
+      }));
+
+      state.m1Questions = shuffleArray([...qPhysical, ...randomTwoSymbols]);
+      state.m1Index = 0;
+      state.m1Answered = false;
+      renderM1Question();
+    }
+
+    function renderM1Question() {
+      const q = state.m1Questions[state.m1Index];
+      const total = state.m1Questions.length;
+      state.m1Answered = false;
+
+      document.getElementById('m1-progress').textContent = `${state.m1Index + 1} / ${total}`;
+      document.getElementById('m1-bar').style.width = `${((state.m1Index + 1) / total) * 100}%`;
+      document.getElementById('m1-visual-badge').textContent = q.badge;
+      document.getElementById('m1-question-text').textContent = q.prompt;
+      document.getElementById('m1-clue').textContent = q.clue;
+
+      const stage = document.getElementById('m1-svg-stage');
+      if (q.mode === 'physical') {
+        stage.className = 'w-full max-w-[260px] h-52 flex items-center justify-center p-3 rounded-2xl bg-slate-950/80 border border-slate-800';
+        stage.innerHTML = getPhysicalSVG(q.compId);
+      } else {
+        stage.className = 'w-full max-w-[260px] h-52 flex items-center justify-center p-3 rounded-2xl blueprint-box border border-cyan-500/40';
+        stage.innerHTML = getSymbolSVG(q.compId);
+      }
+
+      const fb = document.getElementById('m1-feedback');
+      fb.classList.add('hidden');
+
+      const options = shuffleArray(PLTS_COMPONENTS);
+      const optionsContainer = document.getElementById('m1-options');
+      optionsContainer.innerHTML = options.map((opt, idx) => `
+        <button id="m1-opt-${opt.id}" onclick="submitM1Answer('${opt.id}')"
+                class="w-full p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-left transition flex items-center justify-between gap-3 group">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-slate-800 group-hover:bg-amber-500 group-hover:text-slate-950 font-mono-tech font-bold text-xs flex items-center justify-center text-slate-300 transition">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+            <div>
+              <div class="font-bold text-sm sm:text-base text-white">${opt.name}</div>
+              <div class="text-xs text-slate-400">${opt.electricalType}</div>
+            </div>
+          </div>
+          <span class="m1-status-icon text-lg"></span>
+        </button>
+      `).join('');
+    }
+
+    function submitM1Answer(selectedId) {
+      if (state.m1Answered) return;
+      state.m1Answered = true;
+
+      const q = state.m1Questions[state.m1Index];
+      const isCorrect = selectedId === q.correctId;
+      const correctComp = PLTS_COMPONENTS.find(c => c.id === q.correctId);
+
+      // Nonaktifkan semua tombol opsi dan beri highlight benar/salah
+      PLTS_COMPONENTS.forEach(comp => {
+        const btn = document.getElementById(`m1-opt-${comp.id}`);
+        btn.disabled = true;
+        if (comp.id === q.correctId) {
+          btn.className = 'w-full p-4 rounded-2xl bg-emerald-950/80 border-2 border-emerald-400 text-left flex items-center justify-between gap-3';
+          btn.querySelector('.m1-status-icon').textContent = '✅';
+        } else if (comp.id === selectedId && !isCorrect) {
+          btn.className = 'w-full p-4 rounded-2xl bg-rose-950/80 border-2 border-rose-500 text-left flex items-center justify-between gap-3 animate-shake';
+          btn.querySelector('.m1-status-icon').textContent = '❌';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      const fb = document.getElementById('m1-feedback');
+      const fbText = document.getElementById('m1-feedback-text');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        const pts = addScore(100);
+        playTone('success');
+        fb.className = 'animate-pop rounded-2xl p-4 border border-emerald-500/40 bg-emerald-950/40 text-emerald-100 text-xs sm:text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+        fbText.innerHTML = `<strong>Tepat Sekali! (+${pts} poin)</strong><br>${correctComp.name}: ${correctComp.functionSummary}`;
+      } else {
+        resetStreak();
+        playTone('error');
+        fb.className = 'animate-pop rounded-2xl p-4 border border-rose-500/40 bg-rose-950/40 text-rose-100 text-xs sm:text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+        fbText.innerHTML = `<strong>Kurang Tepat!</strong> Jawaban yang benar adalah <strong>${correctComp.name}</strong>.<br>${correctComp.functionSummary}`;
+      }
+
+      const nextBtn = document.getElementById('m1-next-btn');
+      nextBtn.textContent = (state.m1Index === state.m1Questions.length - 1) ? 'Selesaikan Misi 1 →' : 'Soal Berikutnya →';
+    }
+
+    function nextM1Question() {
+      if (state.m1Index < state.m1Questions.length - 1) {
+        state.m1Index++;
+        playTone('click');
+        renderM1Question();
+      } else {
+        state.completedMissions[1] = true;
+        updateHUD();
+        playTone('victory');
+        showToast('🎉 Misi 1 Tuntas! Lanjut ke Misi 2: Simbol Diagram Blok.', 'success');
+        startMission(2);
+      }
+    }
+
+    /* =====================================================================
+       7. LOGIKA MISI 2: PENCOCOKAN BENTUK FISIK & SIMBOL DIAGRAM BLOK
+       ===================================================================== */
+    function initMission2() {
+      state.m2SelectedLeft = null;
+      state.m2SelectedRight = null;
+      state.m2MatchedIds = [];
+      document.getElementById('m2-complete-bar').classList.add('hidden');
+
+      const leftItems = shuffleArray(PLTS_COMPONENTS);
+      const rightItems = shuffleArray(PLTS_COMPONENTS);
+
+      document.getElementById('m2-matched-count').textContent = '0 / 4';
+
+      const leftEl = document.getElementById('m2-left-list');
+      leftEl.innerHTML = leftItems.map(comp => `
+        <button id="m2-left-${comp.id}" onclick="selectM2Side('left', '${comp.id}')"
+                class="w-full p-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border-2 border-slate-700/90 flex items-center gap-4 text-left transition">
+          <div class="w-20 h-16 shrink-0 bg-slate-950 rounded-xl p-1.5 border border-slate-800">
+            ${getPhysicalSVG(comp.id)}
+          </div>
+          <div class="flex-grow">
+            <div class="font-bold text-sm sm:text-base text-white">${comp.name}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${comp.electricalType}</div>
+          </div>
+          <span id="m2-left-badge-${comp.id}" class="text-xs font-mono-tech text-slate-500">PILIH</span>
+        </button>
+      `).join('');
+
+      const rightEl = document.getElementById('m2-right-list');
+      rightEl.innerHTML = rightItems.map(comp => `
+        <button id="m2-right-${comp.id}" onclick="selectM2Side('right', '${comp.id}')"
+                class="w-full p-3.5 rounded-2xl blueprint-box hover:border-cyan-400 border-2 border-cyan-500/25 flex items-center justify-between gap-4 text-left transition">
+          <div class="w-28 h-16 shrink-0">
+            ${getSymbolSVG(comp.id)}
+          </div>
+          <div class="flex-grow">
+            <div class="text-xs font-mono-tech text-cyan-300 font-bold">SIMBOL BLOK</div>
+            <div class="text-xs text-slate-300 mt-0.5 line-clamp-2">${comp.symbolFeatures}</div>
+          </div>
+          <span id="m2-right-badge-${comp.id}" class="text-xs font-mono-tech text-cyan-500/70">COCOKKAN</span>
+        </button>
+      `).join('');
+    }
+
+    function selectM2Side(side, id) {
+      if (state.m2MatchedIds.includes(id)) return;
+      playTone('click');
+
+      if (side === 'left') {
+        // Hapus highlight lama di kiri
+        PLTS_COMPONENTS.forEach(c => {
+          if (!state.m2MatchedIds.includes(c.id)) {
+            document.getElementById(`m2-left-${c.id}`).classList.remove('selected-glow');
+          }
+        });
+        state.m2SelectedLeft = id;
+        document.getElementById(`m2-left-${id}`).classList.add('selected-glow');
+      } else {
+        // Hapus highlight lama di kanan
+        PLTS_COMPONENTS.forEach(c => {
+          if (!state.m2MatchedIds.includes(c.id)) {
+            document.getElementById(`m2-right-${c.id}`).classList.remove('selected-glow');
+          }
+        });
+        state.m2SelectedRight = id;
+        document.getElementById(`m2-right-${id}`).classList.add('selected-glow');
+      }
+
+      // Evaluasi jika kedua sisi sudah dipilih
+      if (state.m2SelectedLeft && state.m2SelectedRight) {
+        const leftId = state.m2SelectedLeft;
+        const rightId = state.m2SelectedRight;
+        const leftBtn = document.getElementById(`m2-left-${leftId}`);
+        const rightBtn = document.getElementById(`m2-right-${rightId}`);
+
+        leftBtn.classList.remove('selected-glow');
+        rightBtn.classList.remove('selected-glow');
+
+        if (leftId === rightId) {
+          // Pasangan Benar!
+          state.m2MatchedIds.push(leftId);
+          const pts = addScore(120);
+          playTone('success');
+
+          leftBtn.className = 'w-full p-3.5 rounded-2xl bg-emerald-950/60 border-2 border-emerald-400 flex items-center gap-4 text-left opacity-90 cursor-default';
+          rightBtn.className = 'w-full p-3.5 rounded-2xl bg-emerald-950/60 border-2 border-emerald-400 flex items-center justify-between gap-4 text-left opacity-90 cursor-default';
+          document.getElementById(`m2-left-badge-${leftId}`).innerHTML = '✅';
+          document.getElementById(`m2-right-badge-${rightId}`).innerHTML = '✅';
+
+          document.getElementById('m2-matched-count').textContent = `${state.m2MatchedIds.length} / 4`;
+          showToast(`✨ Cocok! Simbol diagram blok tepat (+${pts} poin)`, 'success');
+
+          if (state.m2MatchedIds.length === 4) {
+            state.completedMissions[2] = true;
+            updateHUD();
+            playTone('victory');
+            document.getElementById('m2-complete-bar').classList.remove('hidden');
+          }
+        } else {
+          // Pasangan Salah
+          resetStreak();
+          playTone('error');
+          leftBtn.classList.add('animate-shake', 'border-rose-500');
+          rightBtn.classList.add('animate-shake', 'border-rose-500');
+          showToast('❌ Simbol diagram belum sesuai dengan perangkat tersebut. Coba lagi!', 'error');
+
+          setTimeout(() => {
+            leftBtn.classList.remove('animate-shake', 'border-rose-500');
+            rightBtn.classList.remove('animate-shake', 'border-rose-500');
+          }, 450);
+        }
+
+        state.m2SelectedLeft = null;
+        state.m2SelectedRight = null;
+      }
+    }
+
+    /* =====================================================================
+       8. LOGIKA MISI 3: RAKIT DIAGRAM BLOK SISTEM PLTS ATAP (DRAG & TAP)
+       ===================================================================== */
+    const M3_EXPECTED_ORDER = ['pv', 'scc', 'battery', 'inverter'];
+
+    function initMission3() {
+      state.m3Slots = [null, null, null, null];
+      state.m3SelectedDockId = null;
+      state.m3Solved = false;
+
+      document.getElementById('m3-simulation-banner').classList.add('hidden');
+      document.getElementById('btn-verify-m3').classList.remove('hidden');
+
+      const houseBox = document.getElementById('m3-house-box');
+      houseBox.className = 'flex flex-col items-center text-center p-3 rounded-2xl bg-slate-800/80 border border-slate-700 w-full lg:w-28 shrink-0 transition-all duration-500';
+      document.getElementById('m3-house-icon').textContent = '🏠';
+      document.getElementById('m3-house-status').textContent = 'Listrik AC 220V';
+      document.getElementById('m3-house-status').className = 'text-[10px] font-mono-tech text-slate-400';
+
+      renderM3Board();
+    }
+
+    function resetM3Board() {
+      playTone('click');
+      initMission3();
+    }
+
+    function renderM3Board() {
+      const slotTitles = [
+        'BLOK 1 • KONVERSI CAHAYA',
+        'BLOK 2 • REGULATOR DC',
+        'BLOK 3 • PENYIMPAN DAYA',
+        'BLOK 4 • PENGUBAH DC-AC'
+      ];
+
+      // Render 4 Slot Target
+      for (let i = 0; i < 4; i++) {
+        const slotEl = document.getElementById(`slot-${i}`);
+        const placedId = state.m3Slots[i];
+
+        if (!placedId) {
+          slotEl.className = `slot-target w-full lg:flex-1 min-h-[146px] rounded-2xl border-2 border-dashed ${
+            state.m3SelectedDockId ? 'border-amber-400 bg-amber-500/10' : 'border-slate-600 bg-slate-900/75'
+          } hover:border-amber-400 p-3 flex flex-col items-center justify-center text-center cursor-pointer transition`;
+          slotEl.innerHTML = `
+            <span class="text-[10px] font-mono-tech text-slate-400 mb-1">${slotTitles[i]}</span>
+            <span class="text-xs font-semibold ${state.m3SelectedDockId ? 'text-amber-300' : 'text-slate-500'}">
+              ${state.m3SelectedDockId ? 'Ketuk untuk Pasang di Sini' : 'Kosong (Ketuk / Seret)'}
+            </span>
+          `;
+        } else {
+          const comp = PLTS_COMPONENTS.find(c => c.id === placedId);
+          slotEl.className = `slot-target w-full lg:flex-1 min-h-[146px] rounded-2xl border-2 ${
+            state.m3Solved ? 'border-emerald-400 bg-emerald-950/40 shadow-lg shadow-emerald-500/15' : 'border-cyan-400 bg-slate-900'
+          } p-2.5 flex flex-col items-center justify-between text-center cursor-pointer transition`;
+          slotEl.innerHTML = `
+            <div class="w-full flex items-center justify-between text-[10px] font-mono-tech">
+              <span class="text-cyan-300 font-bold">#${i + 1}</span>
+              ${state.m3Solved ? '<span class="text-emerald-400">AKTIF</span>' : '<span class="text-rose-400 hover:underline">✕ Lepas</span>'}
+            </div>
+            <div class="w-24 h-16 my-1">${getSymbolSVG(comp.id)}</div>
+            <div class="font-bold text-xs text-white leading-tight">${comp.shortName}</div>
+          `;
+        }
+      }
+
+      // Render Rak Komponen (Dock) yang belum terpasang
+      const dockEl = document.getElementById('m3-dock');
+      const unplaced = PLTS_COMPONENTS.filter(c => !state.m3Slots.includes(c.id));
+
+      if (unplaced.length === 0) {
+        dockEl.innerHTML = `
+          <div class="col-span-full text-center py-4 text-xs sm:text-sm text-cyan-300 bg-slate-900/60 rounded-2xl border border-slate-800">
+            Semua komponen telah ditempatkan pada diagram blok. Klik <strong>"⚡ Uji & Nyalakan Sistem"</strong> untuk memverifikasi!
+          </div>
+        `;
+      } else {
+        dockEl.innerHTML = unplaced.map(comp => {
+          const isSelected = state.m3SelectedDockId === comp.id;
+          return `
+            <div draggable="true" ondragstart="handleDragStart(event, '${comp.id}')" onclick="selectM3Dock('${comp.id}')"
+                 class="cursor-pointer rounded-2xl p-3 bg-slate-900 border-2 ${
+                   isSelected ? 'selected-glow border-amber-400' : 'border-slate-700 hover:border-amber-400/60'
+                 } flex flex-col items-center text-center transition">
+              <div class="w-20 h-16 mb-1.5">${getPhysicalSVG(comp.id)}</div>
+              <div class="font-bold text-xs sm:text-sm text-white">${comp.shortName}</div>
+              <div class="text-[10px] font-mono-tech text-cyan-400 mt-0.5">${comp.code}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectM3Dock(compId) {
+      if (state.m3Solved) return;
+      playTone('click');
+      state.m3SelectedDockId = (state.m3SelectedDockId === compId) ? null : compId;
+      renderM3Board();
+    }
+
+    function handleDragStart(ev, compId) {
+      ev.dataTransfer.setData('text/plain', compId);
+      state.m3SelectedDockId = compId;
+    }
+
+    function allowDrop(ev) {
+      ev.preventDefault();
+    }
+
+    function handleDrop(ev, slotIndex) {
+      ev.preventDefault();
+      if (state.m3Solved) return;
+      const compId = ev.dataTransfer.getData('text/plain') || state.m3SelectedDockId;
+      if (!compId) return;
+      placeComponentInSlot(slotIndex, compId);
+    }
+
+    function handleSlotClick(slotIndex) {
+      if (state.m3Solved) return;
+      // Jika slot sudah berisi dan tidak ada item dock yang sedang dipilih, kembalikan ke rak
+      if (state.m3Slots[slotIndex] && !state.m3SelectedDockId) {
+        playTone('click');
+        state.m3Slots[slotIndex] = null;
+        renderM3Board();
+        return;
+      }
+
+      // Jika ada item dock yang dipilih, pasang ke slot ini
+      if (state.m3SelectedDockId) {
+        placeComponentInSlot(slotIndex, state.m3SelectedDockId);
+      } else {
+        showToast('Pilih/ketuk salah satu komponen di rak bawah terlebih dahulu.', 'info');
+      }
+    }
+
+    function placeComponentInSlot(slotIndex, compId) {
+      playTone('click');
+      // Pastikan komponen tidak ganda di slot lain
+      state.m3Slots = state.m3Slots.map(id => (id === compId ? null : id));
+      state.m3Slots[slotIndex] = compId;
+      state.m3SelectedDockId = null;
+      renderM3Board();
+    }
+
+    function verifyM3Assembly() {
+      if (state.m3Slots.includes(null)) {
+        playTone('error');
+        showToast('⚠️ Lengkapi keempat slot diagram blok (Blok 1 hingga Blok 4) terlebih dahulu!', 'warn');
+        return;
+      }
+
+      let allCorrect = true;
+      for (let i = 0; i < 4; i++) {
+        if (state.m3Slots[i] !== M3_EXPECTED_ORDER[i]) {
+          allCorrect = false;
+          const wrongSlot = document.getElementById(`slot-${i}`);
+          wrongSlot.classList.add('animate-shake', 'border-rose-500');
+          setTimeout(() => wrongSlot.classList.remove('animate-shake', 'border-rose-500'), 500);
+        }
+      }
+
+      if (allCorrect) {
+        state.m3Solved = true;
+        state.completedMissions[3] = true;
+        const pts = addScore(250);
+        updateHUD();
+        playTone('victory');
+
+        // Nyalakan animasi rumah & banner simulasi
+        const houseBox = document.getElementById('m3-house-box');
+        houseBox.className = 'flex flex-col items-center text-center p-3 rounded-2xl bg-amber-500/20 border-2 border-amber-400 shadow-lg shadow-amber-500/25 w-full lg:w-28 shrink-0 transition-all duration-500';
+        document.getElementById('m3-house-icon').textContent = '🏡💡';
+        document.getElementById('m3-house-status').textContent = 'DAYA AC AKTIF!';
+        document.getElementById('m3-house-status').className = 'text-[10px] font-mono-tech font-bold text-emerald-300';
+
+        document.getElementById('m3-simulation-banner').classList.remove('hidden');
+        document.getElementById('btn-verify-m3').classList.add('hidden');
+        renderM3Board();
+        showToast(`⚡ Luar Biasa! Rangkaian Diagram Blok PLTS Benar (+${pts} poin)`, 'success');
+      } else {
+        resetStreak();
+        playTone('error');
+        showToast('❌ Urutan blok belum tepat! Ingat alur: Surya ➔ Penangkap Cahaya ➔ Pengatur DC ➔ Penyimpan ➔ Pengubah AC.', 'error');
+      }
+    }
+
+    /* =====================================================================
+       9. LAYAR SERTIFIKAT / HASIL AKHIR & SALIN LAPORAN
+       ===================================================================== */
+    function finishCampaign() {
+      const countDone = Object.values(state.completedMissions).filter(Boolean).length;
+      document.getElementById('result-score').textContent = state.score;
+      document.getElementById('result-missions').textContent = `${countDone} / 3`;
+      document.getElementById('result-max-streak').textContent = `${state.maxStreak}x`;
+
+      let rank = 'Teknisi Muda PLTS';
+      if (state.score >= 1100) rank = 'Master Insinyur Sistem PLTS Atap';
+      else if (state.score >= 800) rank = 'Spesialis Perangkat Keras Surya';
+      document.getElementById('result-rank').textContent = rank;
+
+      switchScreen('result');
+    }
+
+    function copyScoreSummary() {
+      const countDone = Object.values(state.completedMissions).filter(Boolean).length;
+      const summary = `Laporan Hasil Game Edukasi PLTS Master (Komponen Utama Sistem PLTS)\n` +
+                      `• Skor Akhir: ${state.score} Poin\n` +
+                      `• Misi Selesai: ${countDone}/3\n` +
+                      `• Kombo Tertinggi: ${state.maxStreak}x\n` +
+                      `• Materi: Nama, Bentuk Fisik & Simbol Diagram Blok (Panel Surya, SCC, Baterai, Inverter)`;
+      
+      const textarea = document.createElement('textarea');
+      textarea.value = summary;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        playTone('success');
+        showToast('📋 Ringkasan skor berhasil disalin ke papan klip!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin teks otomatis.', 'warn');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function restartAll() {
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.completedMissions = { 1: false, 2: false, 3: false };
+      updateHUD();
+      switchScreen('home');
+    }
+
+    /* =====================================================================
+       10. BOOTSTRAP APLIKASI SAAT HALAMAN DIMUAT
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHomePreview();
+      updateHUD();
+    });
+  </script>
+</body>
+</html>
